@@ -90,6 +90,22 @@ export * from "./routines/models";
 export * from "./routines/events";
 export * from "./routines/enums";
 
+/**
+ * Export the platform settings module
+ * @module settings
+ * @description Global policy values that can be changed without a deploy, and
+ * the org → platform → default resolution cascade that reads them.
+ */
+export * from "./settings";
+
+/**
+ * Export the audit module
+ * @module audit
+ * @description The platform audit log: who changed what, when, and what it was
+ * before.
+ */
+export * from "./audit";
+
 // Export Errors
 export * from "./errors";
 

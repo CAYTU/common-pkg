@@ -1,26 +1,33 @@
+import { getSetting } from "../../settings/store";
+
 /**
- * Convert an amount in a given currency to credit units
+ * Convert an amount in a given currency to credit units.
+ *
+ * The rates are platform settings rather than a literal map. They are exchange
+ * rates and a product price: compiling them into a binary means a currency
+ * move, or a change to what a dollar buys, needs a release. It also means the
+ * frontend has to restate them, which is how the purchase UI came to claim 10
+ * credits per dollar while this function granted 1.
  *
  * @param amount - The amount to convert
- * @param currency - The currency of the amount
+ * @param currency - The currency of the amount, case-insensitive
  *
- * @returns The amount in credit units
+ * @returns The amount in credit units, rounded to the nearest whole unit
  */
 export const convertCurrencyToCreditUnits = (
   amount: number,
   currency: string,
 ): number => {
-  const conversionRates: { [key: string]: number } = {
-    USD: 1, // 1 USD = 1 credit unit
-    EUR: 1.2, // 1 EUR = 1.2 USD
-    XOF: 0.0015, // 1 XOF = 0.0015 USD
+  const creditsPerUsd = getSetting("billing.creditsPerUsd");
+
+  const usdPerUnit: { [key: string]: number } = {
+    USD: 1,
+    EUR: getSetting("billing.usdPerEur"),
+    XOF: getSetting("billing.usdPerXof"),
   };
 
-  // If the currency is accepted, apply the conversion rate and round the result to the nearest whole number
-  if (conversionRates[currency]) {
-    return Math.round(amount * conversionRates[currency]);
-  }
+  // An unlisted currency is treated as dollars, which is what this did before.
+  const rate = usdPerUnit[currency?.toUpperCase()] ?? 1;
 
-  // If currency is not in the list, return the original amount in credits (assumed 1:1 with USD)
-  return Math.round(amount);
+  return Math.round(amount * rate * creditsPerUsd);
 };

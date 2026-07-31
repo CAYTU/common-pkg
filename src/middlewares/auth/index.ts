@@ -2,3 +2,4 @@
 
 export * from "./authorize";
 export * from "./role-base-access";
+export * from "./org-scope";

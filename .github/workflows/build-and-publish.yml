@@ -108,19 +108,24 @@ jobs:
           git tag v${{ steps.new_version.outputs.VERSION }}
           git push --tags
 
+      # Notes come from the commit log between the previous tag and this one.
+      # The tag has to exist first, so this runs after the bump step.
+      - name: Write release notes
+        run: bash scripts/release-notes.sh "v${{ steps.new_version.outputs.VERSION }}" | tee release-notes.md
+
       - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: v${{ steps.new_version.outputs.VERSION }}
-          release_name: Release ${{ steps.new_version.outputs.VERSION }}
-          body: |
-            Changes in this Release
-            - Automated release by GitHub Actions
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.new_version.outputs.VERSION }}
+        run: |
+          # A prerelease (3.0.0-rc.1) must not become the latest release, the
+          # same reason the publish job holds it back from the 'latest' tag.
+          PRERELEASE=""
+          [[ "$VERSION" == *-* ]] && PRERELEASE="--prerelease"
+          gh release create "v${VERSION}" \
+            --title "Release ${VERSION}" \
+            --notes-file release-notes.md \
+            $PRERELEASE
 
   publish:
     needs: create-release

@@ -171,6 +171,9 @@ export enum Subjects {
   OrganizationMemberInviteAccepted = "organization:member:invite:accepted",
   OrganizationMemberInviteRejected = "organization:member:invite:rejected",
   OrganizationMemberInviteResend = "organization:member:invite:resend",
+  // A dedicated caytu-client deployment reporting that it created the
+  // administrator the platform named, with a single-use link to claim it.
+  InstanceAdminInvited = "instance:admin:invited",
   OrganizationCreditConsumed = "organization:credit:consumed",
   OrganizationCreditFinished = "organization:credit:finished",
   OrganizationCreditThresholdReached = "organization:credit:threshold:reached",

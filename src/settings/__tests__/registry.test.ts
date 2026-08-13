@@ -82,4 +82,13 @@ describe("settings registry", () => {
     expect(defaults["platform.defaultMapCenterLat"]).toBe(14.7167);
     expect(defaults["platform.defaultMapCenterLng"]).toBe(-17.4677);
   });
+
+  // A default outside the vocabulary would seed every new plan with a flag the
+  // license checks reject.
+  it("keeps the default licence features inside the licensable set", () => {
+    const defaults = defaultSettings();
+    for (const feature of defaults["licensing.defaultFeatures"]) {
+      expect(defaults["licensing.knownFeatures"]).toContain(feature);
+    }
+  });
 });

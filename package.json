@@ -1,6 +1,6 @@
 {
   "name": "@caytu/shared",
-  "version": "3.4.0-rc.2",
+  "version": "3.4.0-rc.3",
   "description": "Shared Library for Caytu",
   "main": "./build/index.js",
   "types": "./build/index.d.ts",

@@ -143,7 +143,43 @@ export const OPERATIONS_SETTINGS = {
     label: "Licensable device features",
     description:
       "The feature vocabulary a license request may ask for. Anything else fails the check, because a typo in a signed, non-revocable token cannot be taken back. Shipping a new licensable feature is an edit here, not a two-service deploy.",
-    default: ["teleop", "autonomy", "fleet-analytics", "offline-mode"],
+    default: [
+      "teleop",
+      "autonomy",
+      "fleet-analytics",
+      "offline-mode",
+      // Client Platform features.
+      "automation",
+      "ai",
+      "ai.vision",
+      "automation.vision",
+      "automation.ai-gen",
+      "widgets.ids",
+      // Caytu Stack services that require a license flag to run. Names match
+      // the service names in the stack directly so a token reader can pair a
+      // flag to a service without a translation table. Adaptors, brokers and
+      // the video restreamer (mqtt-proxy, mqtt-broker, go2rtc, middleware,
+      // zigbee2mqtt, dlms-bridge, ajax-bridge, hikvision-ax-bridge) run
+      // unlicensed and are not listed here.
+      "iot-controller",
+      "data-logger",
+      "auto-control",
+      "events-tracker",
+      "iot-stream",
+      "caytu-controller",
+      "caytu-stream",
+      "telepresence-controller",
+    ],
     maxItems: 100,
+  }),
+
+  "licensing.knownLimits": stringListSetting({
+    key: "licensing.knownLimits",
+    category: SettingCategory.Licensing,
+    label: "Licensable numeric limits",
+    description:
+      "The vocabulary of numeric caps a license may carry in payload.limits{}. -1 or an omitted key means unlimited. Unknown keys fail the check for the same reason as unknown features: a signed, non-revocable token cannot correct a typo after the fact.",
+    default: ["users", "blocs"],
+    maxItems: 32,
   }),
 } as const;

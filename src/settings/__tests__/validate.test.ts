@@ -77,6 +77,15 @@ describe("validateSettingValue", () => {
     ).toBe(false);
   });
 
+  it("accepts the known-limits vocabulary as a string list", () => {
+    const result = validateSettingValue(def("licensing.knownLimits"), [
+      "users",
+      "blocs",
+    ]);
+    expect(result.valid).toBe(true);
+    expect(result.value).toEqual(["users", "blocs"]);
+  });
+
   it("rejects null rather than storing it", () => {
     // An absent document means "use the default". Storing null would be a
     // second way to say the same thing, and the read path would have to guess.

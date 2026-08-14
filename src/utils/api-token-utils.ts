@@ -5,6 +5,7 @@ export interface GenerateTokenResult {
   plainToken: string;
   tokenHash: string;
   tokenPrefix: string;
+  tokenLookup: string;
 }
 
 export class ApiTokenUtils {
@@ -26,7 +27,24 @@ export class ApiTokenUtils {
     const salt = await bcrypt.genSalt(12);
     const tokenHash = await bcrypt.hash(plainToken, salt);
 
-    return { plainToken, tokenHash, tokenPrefix: prefix };
+    return {
+      plainToken,
+      tokenHash,
+      tokenPrefix: prefix,
+      tokenLookup: this.lookup(plainToken),
+    };
+  }
+
+  /**
+   * A deterministic index for finding one token, not for proving it.
+   *
+   * bcrypt is salted, so a stored hash cannot be searched — without this, every
+   * request has to bcrypt-compare against every active token, and bcrypt at cost
+   * 12 is ~250ms a try. This narrows the search to one document; `verify` is
+   * still what authenticates it.
+   */
+  static lookup(plainToken: string): string {
+    return crypto.createHash("sha256").update(plainToken).digest("hex");
   }
 
   // Verify token against hash

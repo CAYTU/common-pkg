@@ -17,6 +17,10 @@ export interface UserPayload extends JwtPayload {
   };
   isVerified?: boolean;
   isCompleted?: boolean;
+  /** True when the request authenticated with an API token, not a user session. */
+  isApiToken?: boolean;
+  /** The ApiToken document id, for stamping machine-made records. */
+  apiTokenId?: string;
 }
 
 // API token validator callback

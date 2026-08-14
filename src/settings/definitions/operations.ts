@@ -146,4 +146,14 @@ export const OPERATIONS_SETTINGS = {
     default: ["teleop", "autonomy", "fleet-analytics", "offline-mode"],
     maxItems: 100,
   }),
+
+  "licensing.defaultFeatures": stringListSetting({
+    key: "licensing.defaultFeatures",
+    category: SettingCategory.Licensing,
+    label: "Default features on a new Enterprise plan",
+    description:
+      "Flags a new Enterprise plan starts with. Only a starting point: the plan owns its own list once saved, so changing this never alters a plan that already exists. Keep it a subset of the licensable features above.",
+    default: [],
+    maxItems: 100,
+  }),
 } as const;

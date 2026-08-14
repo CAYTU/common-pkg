@@ -7,6 +7,8 @@ export interface ApiTokenInterface {
   tokenName: string;
   tokenHash: string;
   tokenPrefix: string;
+  /** sha256 of the plaintext, so validation can find one token instead of scanning. */
+  tokenLookup?: string;
   permissions: {
     roles: UserRole[];
     allowedTaskTypes: TaskType[];
@@ -56,6 +58,13 @@ const apiTokenSchema = new mongoose.Schema<ApiTokenInterface>(
       index: true,
       maxlength: 20,
     },
+    // Sparse: tokens issued before this field existed have none and fall back to
+    // the prefix scan.
+    tokenLookup: {
+      type: String,
+      index: true,
+      sparse: true,
+    },
     permissions: {
       roles: [
         {
@@ -100,6 +109,7 @@ const apiTokenSchema = new mongoose.Schema<ApiTokenInterface>(
         ret.id = ret._id;
         delete ret._id;
         delete ret.tokenHash; // Never expose hash
+        delete ret.tokenLookup; // Derived from the plaintext — equally secret
       },
     },
   },

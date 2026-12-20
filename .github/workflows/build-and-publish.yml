@@ -18,9 +18,9 @@ jobs:
   lint-and-format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
       - name: Use Node.js
-        uses: actions/setup-node@v7.2.0
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "yarn"
@@ -30,15 +30,15 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
       - name: Use Node.js
-        uses: actions/setup-node@v7.2.0
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "yarn"
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.3
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
@@ -69,12 +69,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "yarn"
@@ -130,7 +130,7 @@ jobs:
     steps:
       # The release job commits its version bump after the trigger commit.
       # Publishing reads main so package metadata matches the release.
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: main
@@ -138,13 +138,13 @@ jobs:
         run: git fetch --tags
 
       - name: Use Node.js
-        uses: actions/setup-node@v7.2.0
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "yarn"
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.3
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
@@ -179,6 +179,6 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - name: "Checkout Repository"
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
       - name: "Dependency Review"
-        uses: actions/dependency-review-action@v5.0.1
+        uses: actions/dependency-review-action@v5

@@ -11,11 +11,10 @@ import {
 } from "nats";
 
 export const EVENTS_STREAM_NAME = "EVENTS";
-// `*` matches any single-token subject. Caytu's event subjects use `:` as the
-// delimiter (e.g. `task:created`), which NATS treats as part of a single
-// token — so `*` captures all of them. Using `>` instead would also capture
-// JetStream's internal `$JS.>` control subjects and the server then requires
-// no_ack mode, which we don't want.
+export const DEAD_LETTER_STREAM_NAME = "DEAD_LETTERS";
+export const DEAD_LETTER_SUBJECT_PREFIX = "dead-letter";
+// Event subjects use ':' within one NATS token. '*' excludes both JetStream
+// control subjects and the dotted dead-letter subjects.
 export const EVENTS_STREAM_SUBJECTS = ["*"];
 
 export interface CaytuNatsClients {
@@ -31,9 +30,6 @@ export interface CaytuNatsConnectOptions {
   stream?: Partial<StreamConfig>;
 }
 
-/**
- * Connect to NATS and ensure the EVENTS stream exists. Idempotent.
- */
 export async function connectAndSetup(
   opts: CaytuNatsConnectOptions,
 ): Promise<CaytuNatsClients> {
@@ -46,28 +42,49 @@ export async function connectAndSetup(
     ...(opts.extra ?? {}),
   });
 
-  const jsm = await nc.jetstreamManager();
-  const desired: Partial<StreamConfig> = {
-    name: EVENTS_STREAM_NAME,
-    subjects: EVENTS_STREAM_SUBJECTS,
-    storage: StorageType.Memory,
-    retention: RetentionPolicy.Limits,
-    max_age: 24 * 60 * 60 * 1_000_000_000, // 24h in ns
-    max_msgs_per_subject: 10_000,
-    ...(opts.stream ?? {}),
-  };
   try {
-    await jsm.streams.info(EVENTS_STREAM_NAME);
-    await jsm.streams.update(EVENTS_STREAM_NAME, desired);
-  } catch {
-    await jsm.streams.add(desired as StreamConfig);
-  }
+    const jsm = await nc.jetstreamManager();
+    const desired: Partial<StreamConfig> = {
+      name: EVENTS_STREAM_NAME,
+      subjects: EVENTS_STREAM_SUBJECTS,
+      storage: StorageType.Memory,
+      retention: RetentionPolicy.Limits,
+      max_age: 24 * 60 * 60 * 1_000_000_000, // 24h in ns
+      max_msgs_per_subject: 10_000,
+      ...(opts.stream ?? {}),
+    };
+    try {
+      await jsm.streams.info(EVENTS_STREAM_NAME);
+      await jsm.streams.update(EVENTS_STREAM_NAME, desired);
+    } catch (err) {
+      if ((err as { code?: string }).code !== "404") throw err;
+      await jsm.streams.add(desired as StreamConfig);
+    }
 
-  return {
-    nc,
-    js: nc.jetstream(),
-    close: () => nc.drain(),
-  };
+    const deadLetters: Partial<StreamConfig> = {
+      name: DEAD_LETTER_STREAM_NAME,
+      subjects: [`${DEAD_LETTER_SUBJECT_PREFIX}.>`],
+      storage: StorageType.File,
+      retention: RetentionPolicy.Limits,
+      max_age: 30 * 24 * 60 * 60 * 1_000_000_000,
+      max_bytes: 256 * 1024 * 1024,
+    };
+    try {
+      await jsm.streams.info(DEAD_LETTER_STREAM_NAME);
+    } catch (err) {
+      if ((err as { code?: string }).code !== "404") throw err;
+      await jsm.streams.add(deadLetters as StreamConfig);
+    }
+
+    return {
+      nc,
+      js: nc.jetstream(),
+      close: () => nc.drain(),
+    };
+  } catch (err) {
+    await nc.close();
+    throw err;
+  }
 }
 
 export { AckPolicy, DeliverPolicy, RetentionPolicy, StorageType };

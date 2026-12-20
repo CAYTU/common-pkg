@@ -33,7 +33,7 @@ export interface ApiTokenModel extends Model<ApiTokenDoc> {
   build: (attrs: ApiTokenInterface) => ApiTokenDoc;
 }
 
-const apiTokenSchema = new mongoose.Schema<ApiTokenInterface>(
+const apiTokenSchema = new mongoose.Schema<ApiTokenDoc>(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -105,7 +105,7 @@ const apiTokenSchema = new mongoose.Schema<ApiTokenInterface>(
   {
     timestamps: true,
     toJSON: {
-      transform(_, ret) {
+      transform(_, ret: Record<string, unknown>) {
         ret.id = ret._id;
         delete ret._id;
         delete ret.tokenHash; // Never expose hash

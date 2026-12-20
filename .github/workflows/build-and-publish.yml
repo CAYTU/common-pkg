@@ -18,9 +18,9 @@ jobs:
   lint-and-format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: "yarn"
@@ -30,15 +30,15 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: "yarn"
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
@@ -47,9 +47,9 @@ jobs:
         id: codeartifact
         run: |
           CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain ${{ secrets.CODEARTIFACT_DOMAIN }} --domain-owner ${{ secrets.AWS_ACCOUNT_ID }} --query authorizationToken --output text)
-          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_OUTPUT
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> "$GITHUB_OUTPUT"
           npm config set "@caytu:registry" "https://caytu-${{ secrets.AWS_ACCOUNT_ID }}.d.codeartifact.${{ secrets.AWS_REGION }}.amazonaws.com/npm/shared/"
-          npm config set //caytu-${{ secrets.AWS_ACCOUNT_ID }}.d.codeartifact.${{ secrets.AWS_REGION }}.amazonaws.com/npm/shared/:_authToken $CODEARTIFACT_AUTH_TOKEN
+          npm config set //caytu-${{ secrets.AWS_ACCOUNT_ID }}.d.codeartifact.${{ secrets.AWS_REGION }}.amazonaws.com/npm/shared/:_authToken "$CODEARTIFACT_AUTH_TOKEN"
 
       - name: Install dependencies
         run: yarn install
@@ -69,12 +69,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: "yarn"
@@ -86,7 +86,7 @@ jobs:
 
       - name: Get current version
         id: current_version
-        run: echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+        run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Determine new version
         id: new_version
@@ -96,7 +96,7 @@ jobs:
           else
             NEW_VERSION=$(npx semver ${{ steps.current_version.outputs.VERSION }} -i patch)
           fi
-          echo "VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "VERSION=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Update version if changed
         if: steps.current_version.outputs.VERSION != steps.new_version.outputs.VERSION
@@ -108,8 +108,7 @@ jobs:
           git tag v${{ steps.new_version.outputs.VERSION }}
           git push --tags
 
-      # Notes come from the commit log between the previous tag and this one.
-      # The tag has to exist first, so this runs after the bump step.
+      # Release notes compare tags, so the version tag must exist before generation.
       - name: Write release notes
         run: bash scripts/release-notes.sh "v${{ steps.new_version.outputs.VERSION }}" | tee release-notes.md
 
@@ -118,8 +117,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.new_version.outputs.VERSION }}
         run: |
-          # A prerelease (3.0.0-rc.1) must not become the latest release, the
-          # same reason the publish job holds it back from the 'latest' tag.
           PRERELEASE=""
           [[ "$VERSION" == *-* ]] && PRERELEASE="--prerelease"
           gh release create "v${VERSION}" \
@@ -131,11 +128,9 @@ jobs:
     needs: create-release
     runs-on: ubuntu-latest
     steps:
-      # Checkout latest main (not the trigger commit) so we pick up the
-      # version bump that create-release just pushed. Without ref: main,
-      # this job sees package.json at the pre-bump version and either
-      # publishes a stale prerelease or 409s on an already-published version.
-      - uses: actions/checkout@v7
+      # The release job commits its version bump after the trigger commit.
+      # Publishing reads main so package metadata matches the release.
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           ref: main
@@ -143,13 +138,13 @@ jobs:
         run: git fetch --tags
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
           cache: "yarn"
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
@@ -158,9 +153,9 @@ jobs:
         id: codeartifact
         run: |
           CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain ${{ secrets.CODEARTIFACT_DOMAIN }} --domain-owner ${{ secrets.AWS_ACCOUNT_ID }} --query authorizationToken --output text)
-          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_OUTPUT
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> "$GITHUB_OUTPUT"
           npm config set "@caytu:registry" "https://caytu-${{ secrets.AWS_ACCOUNT_ID }}.d.codeartifact.${{ secrets.AWS_REGION }}.amazonaws.com/npm/shared/"
-          npm config set //caytu-${{ secrets.AWS_ACCOUNT_ID }}.d.codeartifact.${{ secrets.AWS_REGION }}.amazonaws.com/npm/shared/:_authToken $CODEARTIFACT_AUTH_TOKEN
+          npm config set //caytu-${{ secrets.AWS_ACCOUNT_ID }}.d.codeartifact.${{ secrets.AWS_REGION }}.amazonaws.com/npm/shared/:_authToken "$CODEARTIFACT_AUTH_TOKEN"
 
       - name: Install dependencies
         run: yarn install
@@ -171,8 +166,7 @@ jobs:
       - name: Publish to AWS CodeArtifact
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          # Prerelease versions (3.0.0-rc.1 etc.) must publish under a dist-tag
-          # other than 'latest' so default `yarn add` doesn't pick them up.
+          # Keep prereleases out of the registry's default installation channel.
           if [[ "${VERSION}" == *-* ]]; then
             echo "publishing prerelease ${VERSION} under dist-tag 'next'"
             npm publish --tag next
@@ -185,6 +179,6 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - name: "Checkout Repository"
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: "Dependency Review"
-        uses: actions/dependency-review-action@v5
+        uses: actions/dependency-review-action@v5.0.1

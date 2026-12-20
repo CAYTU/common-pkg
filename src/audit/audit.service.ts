@@ -11,7 +11,7 @@
  */
 
 import { Request } from "express";
-import { FilterQuery } from "mongoose";
+import { QueryFilter } from "mongoose";
 import AuditLog, {
   AuditAction,
   AuditLogDoc,
@@ -123,7 +123,7 @@ export class AuditService {
    */
   static async list(input: ListAuditInput = {}) {
     const { limit = 50, offset = 0 } = input;
-    const filter: FilterQuery<AuditLogDoc> = {};
+    const filter: QueryFilter<AuditLogDoc> = {};
 
     if (input.userId) filter.userId = input.userId;
     if (input.action) filter.action = input.action;

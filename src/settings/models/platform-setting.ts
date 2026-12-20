@@ -41,7 +41,7 @@ const platformSettingSchema = new mongoose.Schema<PlatformSettingDoc>(
     collection: "platformsettings",
     timestamps: true,
     toJSON: {
-      transform(_, ret) {
+      transform(_, ret: Record<string, unknown>) {
         ret.id = ret._id;
         delete ret._id;
         delete ret.__v;

@@ -212,7 +212,7 @@
     "nats": "^2.29.3"
   },
   "resolutions": {
-    "mongoose": "^9"
+    "glob": "^14.0.9"
   },
   "peerDependencies": {
     "@types/express": "^4.17.13 || ^5.0.0",

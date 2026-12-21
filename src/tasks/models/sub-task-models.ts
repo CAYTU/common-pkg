@@ -89,9 +89,9 @@ export interface TaskCleaningInterface extends IMongooseObjectExt {
   description?: string;
 
   /**
-   * Area to be cleaned (as a polygon).
+   * Area to be cleaned, as a GeoJSON polygon.
    */
-  area?: mongoose.Schema.Types.Polygon;
+  area?: Record<string, unknown>;
 
   /**
    * Zone reference for the cleaning task.

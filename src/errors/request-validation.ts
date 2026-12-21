@@ -13,7 +13,10 @@ export class RequestValidationErr extends CustomErr {
 
   serializeErrors() {
     return this.errs.map((err) => {
-      return { message: err.msg, field: err.param };
+      return {
+        message: err.msg,
+        field: err.type === "field" ? err.path : undefined,
+      };
     });
   }
 }

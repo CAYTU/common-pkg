@@ -7,7 +7,6 @@
     "outDir": "./build",
     "rootDir": "./src",
     "strict": true,
-    "esModuleInterop": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "skipLibCheck": true,

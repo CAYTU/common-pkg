@@ -212,7 +212,8 @@
     "nats": "^2.29.3"
   },
   "resolutions": {
-    "glob": "^14.0.9"
+    "glob": "^14.0.9",
+    "**/test-exclude/minimatch": "^11.0.8"
   },
   "peerDependencies": {
     "@types/express": "^4.17.13 || ^5.0.0",

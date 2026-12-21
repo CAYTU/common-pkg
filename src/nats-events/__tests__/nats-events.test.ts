@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { JSONCodec } from "nats";
 import { Publisher } from "../publisher";
 import { InvalidEventError, Listener, Message } from "../listener";
@@ -22,17 +23,17 @@ class TaskCreatedPublisher extends Publisher<TaskCreatedEvent> {
 class TaskCreatedListener extends Listener<TaskCreatedEvent> {
   subject: Subjects.TaskCreated = Subjects.TaskCreated;
   queueGroupName = "tasks-service";
-  onMessage = jest.fn((_data, msg: Message) => msg.ack());
+  onMessage = vi.fn((_data, msg: Message) => msg.ack());
 }
 
 function makeMessage(deliveryCount = 1) {
   return {
     subject: Subjects.TaskCreated,
     data: codec.encode({ id: "t1", title: "hello" }),
-    ack: jest.fn(),
-    nak: jest.fn(),
-    term: jest.fn(),
-    working: jest.fn(),
+    ack: vi.fn(),
+    nak: vi.fn(),
+    term: vi.fn(),
+    working: vi.fn(),
     info: {
       stream: EVENTS_STREAM_NAME,
       consumer: "tasks-service-task-created",
@@ -44,24 +45,24 @@ function makeMessage(deliveryCount = 1) {
 }
 
 function makeFakeNc(messages = [makeMessage()]) {
-  const publish = jest.fn().mockResolvedValue({ seq: 1, stream: "EVENTS" });
-  const consumerInfo = jest.fn().mockResolvedValue({});
-  const consumerAdd = jest.fn().mockResolvedValue({});
-  const consumerUpdate = jest.fn().mockResolvedValue({});
+  const publish = vi.fn().mockResolvedValue({ seq: 1, stream: "EVENTS" });
+  const consumerInfo = vi.fn().mockResolvedValue({});
+  const consumerAdd = vi.fn().mockResolvedValue({});
+  const consumerUpdate = vi.fn().mockResolvedValue({});
   let closed = false;
-  const next = jest.fn(async () => {
+  const next = vi.fn(async () => {
     const msg = messages.shift();
     if (!msg) closed = true;
     return msg ?? null;
   });
-  const fetch = jest.fn(async () => ({
+  const fetch = vi.fn(async () => ({
     close: async () => {},
     [Symbol.asyncIterator]: async function* () {
       const msg = await next();
       if (msg) yield msg;
     },
   }));
-  const consumerGet = jest.fn().mockResolvedValue({ fetch });
+  const consumerGet = vi.fn().mockResolvedValue({ fetch });
   const nc = {
     isClosed: () => closed,
     closed: () => new Promise(() => {}),
@@ -81,12 +82,12 @@ function makeFakeNc(messages = [makeMessage()]) {
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 beforeEach(() => {
-  jest.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
-  jest.useRealTimers();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe("Publisher", () => {
@@ -270,7 +271,7 @@ describe("Listener", () => {
   });
 
   it("does not terminate when dead-letter persistence fails", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const msg = makeMessage(10);
     const { nc, publish } = makeFakeNc([msg]);
     publish.mockRejectedValueOnce(new Error("stream unavailable"));
@@ -279,18 +280,18 @@ describe("Listener", () => {
       throw new Error("poison");
     });
     await listener.listen();
-    await jest.advanceTimersByTimeAsync(1_001);
+    await vi.advanceTimersByTimeAsync(1_001);
     expect(msg.term).not.toHaveBeenCalled();
     expect(msg.ack).not.toHaveBeenCalled();
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining("dead-letter publish failed"),
       expect.any(Error),
     );
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("keeps the source unacknowledged when diagnostic metadata cannot be stored", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const msg = makeMessage(10);
     const { nc, publish } = makeFakeNc([msg]);
     publish
@@ -301,15 +302,15 @@ describe("Listener", () => {
       throw new Error("poison");
     });
     await listener.listen();
-    await jest.advanceTimersByTimeAsync(1_001);
+    await vi.advanceTimersByTimeAsync(1_001);
     expect(publish).toHaveBeenCalledTimes(2);
     expect(msg.term).not.toHaveBeenCalled();
     expect(msg.ack).not.toHaveBeenCalled();
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("extends the timeout while awaiting a slow handler and stops after settlement", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const msg = makeMessage();
     const { nc, next } = makeFakeNc([msg]);
     const listener = new TaskCreatedListener(nc as never);
@@ -321,25 +322,25 @@ describe("Listener", () => {
       message.ack();
     });
     await listener.listen();
-    await jest.advanceTimersByTimeAsync(35_000);
+    await vi.advanceTimersByTimeAsync(35_000);
     expect(msg.working).toHaveBeenCalledTimes(3);
     expect(next).toHaveBeenCalledTimes(1);
     finish();
-    await jest.advanceTimersByTimeAsync(35_000);
+    await vi.advanceTimersByTimeAsync(35_000);
     expect(msg.ack).toHaveBeenCalledTimes(1);
     expect(msg.working).toHaveBeenCalledTimes(3);
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("contains pull failures and resumes consuming", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const msg = makeMessage();
     const { nc, next } = makeFakeNc([msg]);
     next.mockRejectedValueOnce(new Error("temporary transport failure"));
     await new TaskCreatedListener(nc as never).listen();
-    await jest.advanceTimersByTimeAsync(1_001);
+    await vi.advanceTimersByTimeAsync(1_001);
     expect(msg.ack).toHaveBeenCalled();
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("does not retry a message already acknowledged by the handler", async () => {

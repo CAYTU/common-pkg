@@ -49,7 +49,7 @@ yarn format:check
 Real-server tests require a dedicated NATS 2.10 JetStream instance with file storage. They purge the `EVENTS` and `DEAD_LETTERS` streams and recreate source streams and test consumers. The test URL must identify an isolated server containing no application data.
 
 ```sh
-NATS_TEST_URL=nats://127.0.0.1:4222 yarn jest --runInBand src/nats-events/__tests__/nats-events.integration.test.ts
+NATS_TEST_URL=nats://127.0.0.1:4222 yarn vitest run src/nats-events/__tests__/nats-events.integration.test.ts
 ```
 
 The main-branch release workflow assigns the next patch version and publishes the package. Deploy the NATS storage configuration before starting services on the released package, then update service dependencies and lockfiles from the registry artifact.

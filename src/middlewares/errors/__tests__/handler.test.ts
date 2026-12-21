@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { errorHandler } from "../handler";
 import { CustomErr } from "../../../errors/custom";
 
@@ -14,17 +15,17 @@ class TestErr extends CustomErr {
 
 const mockRes = () => {
   const res: any = {};
-  res.status = jest.fn().mockReturnValue(res);
-  res.send = jest.fn().mockReturnValue(res);
+  res.status = vi.fn().mockReturnValue(res);
+  res.send = vi.fn().mockReturnValue(res);
   return res;
 };
 
 const req: any = { method: "POST", originalUrl: "/api/auth/login" };
-const next = jest.fn();
+const next = vi.fn();
 
 describe("errorHandler", () => {
-  beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
-  afterEach(() => jest.restoreAllMocks());
+  beforeEach(() => vi.spyOn(console, "error").mockImplementation(() => {}));
+  afterEach(() => vi.restoreAllMocks());
 
   it("passes a CustomErr through with its own status", async () => {
     const res = mockRes();

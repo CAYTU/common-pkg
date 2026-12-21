@@ -177,27 +177,26 @@
     "build": "yarn run clean && tsc",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "jest --coverage",
-    "test:dev": "jest --watchAll --no-cache",
-    "test:types": "tsc --noEmit"
+    "test": "vitest run --coverage",
+    "test:dev": "vitest",
+    "test:types": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
   },
   "author": "CAYTU",
   "license": "MIT",
   "private": false,
   "devDependencies": {
     "@types/express": "^4.17.13",
-    "@types/jest": "^30.0.0",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "del-cli": "^8.0.1",
     "express": "^4.22.2",
     "express-validator": "^7.3.2",
-    "jest": "^30.5.2",
-    "jest-runner-tsd": "^6.0.0",
     "prettier": "3.10.3",
     "supertest": "^7.3.2",
-    "ts-jest": "^29.4.15",
     "tsd": "^0.33.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^7",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@types/cookie-session": "^2.0.44",
@@ -211,10 +210,6 @@
     "mongoose": "^9",
     "nats": "^2.29.3"
   },
-  "resolutions": {
-    "glob": "^14.0.9",
-    "**/test-exclude/minimatch": "^11.0.8"
-  },
   "peerDependencies": {
     "@types/express": "^4.17.13 || ^5.0.0",
     "express": "^4.18.1 || ^5.0.0",
@@ -224,5 +219,10 @@
     "@types/express": {
       "optional": true
     }
+  },
+  "resolutions": {
+    "form-data": "^4.0.6",
+    "**/micromatch/picomatch": "^2.3.2",
+    "**/normalize-package-data/semver": "^7.8.6"
   }
 }

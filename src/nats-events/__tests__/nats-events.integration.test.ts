@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import {
   AckPolicy,
   DeliverPolicy,
@@ -34,7 +35,7 @@ integration("Listener against NATS 2.10", () => {
   let nc: NatsConnection;
 
   beforeEach(async () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const clients = await connectAndSetup({
       servers: process.env.NATS_TEST_URL!,
       name: "listener-integration",
@@ -60,7 +61,7 @@ integration("Listener against NATS 2.10", () => {
 
   afterEach(async () => {
     await nc?.close();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("updates an unlimited durable without replaying acknowledged events", async () => {

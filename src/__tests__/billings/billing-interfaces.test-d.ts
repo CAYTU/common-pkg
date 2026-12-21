@@ -42,7 +42,9 @@ const plan: PlanInterface = {
 expectTypeOf(plan.title).toEqualTypeOf<string>();
 expectTypeOf(plan.type).toEqualTypeOf<PlanType>();
 expectTypeOf(plan.features).toEqualTypeOf<Types.ObjectId[] | undefined>();
-expectTypeOf(plan.subcategories).toEqualTypeOf<PlanSubcategoryDetails[] | undefined>();
+expectTypeOf(plan.subcategories).toEqualTypeOf<
+  PlanSubcategoryDetails[] | undefined
+>();
 expectTypeOf(plan.isBasePlan).toEqualTypeOf<boolean>();
 
 // PlanFeature tests
@@ -56,10 +58,14 @@ const planFeature_one: PlanFeature = {
   isBaseFeature: false,
 };
 
-expectTypeOf(planFeature_one.stripeProductId).toEqualTypeOf<string | undefined>();
+expectTypeOf(planFeature_one.stripeProductId).toEqualTypeOf<
+  string | undefined
+>();
 expectTypeOf(planFeature_one.costPerUnit).toEqualTypeOf<number>();
 expectTypeOf(planFeature_one.freeQuota).toEqualTypeOf<number | undefined>();
-expectTypeOf(planFeature_one.isBaseFeature).toEqualTypeOf<boolean | undefined>();
+expectTypeOf(planFeature_one.isBaseFeature).toEqualTypeOf<
+  boolean | undefined
+>();
 expectTypeOf(planFeature_one.service).toEqualTypeOf<BillingServices>();
 
 const planFeature_two: PlanFeature = {
@@ -72,7 +78,9 @@ const planFeature_two: PlanFeature = {
 
 expectTypeOf(planFeature_two.costPerUnit).toEqualTypeOf<number>();
 expectTypeOf(planFeature_two.freeQuota).toEqualTypeOf<number | undefined>();
-expectTypeOf(planFeature_one?.isBaseFeature).toEqualTypeOf<boolean | undefined>();
+expectTypeOf(planFeature_one?.isBaseFeature).toEqualTypeOf<
+  boolean | undefined
+>();
 expectTypeOf(planFeature_two.service).toEqualTypeOf<BillingServices>();
 
 // UsageInterface tests

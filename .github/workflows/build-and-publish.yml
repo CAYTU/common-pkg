@@ -128,12 +128,13 @@ jobs:
     needs: create-release
     runs-on: ubuntu-latest
     steps:
-      # The release job commits its version bump after the trigger commit.
-      # Publishing reads main so package metadata matches the release.
+      # A push to main publishes after the release job commits its version
+      # bump, so the job reads main. A version tag publishes the tagged commit,
+      # which lets a release candidate ship from a branch before it merges.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: main
+          ref: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref || 'main' }}
       - name: Fetch tags
         run: git fetch --tags
 
@@ -166,6 +167,10 @@ jobs:
       - name: Publish to AWS CodeArtifact
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/v* && "v${VERSION}" != "${GITHUB_REF#refs/tags/}" ]]; then
+            echo "::error::tag ${GITHUB_REF#refs/tags/} does not match package.json version ${VERSION}"
+            exit 1
+          fi
           # Keep prereleases out of the registry's default installation channel.
           if [[ "${VERSION}" == *-* ]]; then
             echo "publishing prerelease ${VERSION} under dist-tag 'next'"

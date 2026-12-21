@@ -11,7 +11,7 @@ import {
   UnitOfMeasurement,
   BillingServices,
 } from "../../types/utils";
-import { expectType } from "tsd";
+import { expectTypeOf } from "vitest";
 import { UsageStatus, UsageType } from "../../billings/enums";
 
 // PlanInterface tests
@@ -39,11 +39,11 @@ const plan: PlanInterface = {
   isBasePlan: false,
 };
 
-expectType<string>(plan.title);
-expectType<PlanType>(plan.type);
-expectType<Types.ObjectId[] | undefined>(plan.features);
-expectType<PlanSubcategoryDetails[] | undefined>(plan.subcategories);
-expectType<boolean>(plan.isBasePlan);
+expectTypeOf(plan.title).toEqualTypeOf<string>();
+expectTypeOf(plan.type).toEqualTypeOf<PlanType>();
+expectTypeOf(plan.features).toEqualTypeOf<Types.ObjectId[] | undefined>();
+expectTypeOf(plan.subcategories).toEqualTypeOf<PlanSubcategoryDetails[] | undefined>();
+expectTypeOf(plan.isBasePlan).toEqualTypeOf<boolean>();
 
 // PlanFeature tests
 const planFeature_one: PlanFeature = {
@@ -56,11 +56,11 @@ const planFeature_one: PlanFeature = {
   isBaseFeature: false,
 };
 
-expectType<string | undefined>(planFeature_one.stripeProductId);
-expectType<number>(planFeature_one.costPerUnit);
-expectType<number | undefined>(planFeature_one.freeQuota);
-expectType<boolean | undefined>(planFeature_one.isBaseFeature);
-expectType<BillingServices>(planFeature_one.service);
+expectTypeOf(planFeature_one.stripeProductId).toEqualTypeOf<string | undefined>();
+expectTypeOf(planFeature_one.costPerUnit).toEqualTypeOf<number>();
+expectTypeOf(planFeature_one.freeQuota).toEqualTypeOf<number | undefined>();
+expectTypeOf(planFeature_one.isBaseFeature).toEqualTypeOf<boolean | undefined>();
+expectTypeOf(planFeature_one.service).toEqualTypeOf<BillingServices>();
 
 const planFeature_two: PlanFeature = {
   service: BillingServices.Avatar,
@@ -70,10 +70,10 @@ const planFeature_two: PlanFeature = {
   isBaseFeature: false,
 };
 
-expectType<number>(planFeature_two.costPerUnit);
-expectType<number | undefined>(planFeature_two.freeQuota);
-expectType<boolean | undefined>(planFeature_one?.isBaseFeature);
-expectType<BillingServices>(planFeature_two.service);
+expectTypeOf(planFeature_two.costPerUnit).toEqualTypeOf<number>();
+expectTypeOf(planFeature_two.freeQuota).toEqualTypeOf<number | undefined>();
+expectTypeOf(planFeature_one?.isBaseFeature).toEqualTypeOf<boolean | undefined>();
+expectTypeOf(planFeature_two.service).toEqualTypeOf<BillingServices>();
 
 // UsageInterface tests
 const usage: UsageInterface = {
@@ -91,13 +91,13 @@ const usage: UsageInterface = {
   isBilled: false,
 };
 
-expectType<Types.ObjectId>(usage.organizationId);
-expectType<Types.ObjectId>(usage.subscriptionId);
-expectType<BillingServices | undefined>(usage.service);
-expectType<number>(usage.creditConsumed);
-expectType<number | undefined>(usage.creditRemaining);
-expectType<number>(usage.totalCost);
-expectType<UsageStatus>(usage.status);
+expectTypeOf(usage.organizationId).toEqualTypeOf<Types.ObjectId>();
+expectTypeOf(usage.subscriptionId).toEqualTypeOf<Types.ObjectId>();
+expectTypeOf(usage.service).toEqualTypeOf<BillingServices | undefined>();
+expectTypeOf(usage.creditConsumed).toEqualTypeOf<number>();
+expectTypeOf(usage.creditRemaining).toEqualTypeOf<number | undefined>();
+expectTypeOf(usage.totalCost).toEqualTypeOf<number>();
+expectTypeOf(usage.status).toEqualTypeOf<UsageStatus>();
 
 describe("Billing Interfaces", () => {
   describe("PlanInterface", () => {

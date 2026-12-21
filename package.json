@@ -193,8 +193,7 @@
     "express-validator": "^7.3.2",
     "prettier": "3.10.3",
     "supertest": "^7.3.2",
-    "tsd": "^0.33.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7",
     "vite": "^8",
     "vitest": "^5.1.2"
   },
@@ -221,8 +220,6 @@
     }
   },
   "resolutions": {
-    "form-data": "^4.0.6",
-    "**/micromatch/picomatch": "^2.3.2",
-    "**/normalize-package-data/semver": "^7.8.6"
+    "form-data": "^4.0.6"
   }
 }

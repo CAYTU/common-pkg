@@ -1,3 +1,4 @@
+import { type Mock, vi } from "vitest";
 import { connect } from "nats";
 import {
   connectAndSetup,
@@ -5,30 +6,30 @@ import {
   EVENTS_STREAM_NAME,
 } from "../setup";
 
-jest.mock("nats", () => ({
-  ...jest.requireActual("nats"),
-  connect: jest.fn(),
+vi.mock("nats", async () => ({
+  ...(await vi.importActual<typeof import("nats")>("nats")),
+  connect: vi.fn(),
 }));
 
 function connection(existing = true) {
-  const info = jest.fn().mockImplementation(async () => {
+  const info = vi.fn().mockImplementation(async () => {
     if (!existing) throw Object.assign(new Error("missing"), { code: "404" });
     return {};
   });
-  const add = jest.fn().mockResolvedValue({});
-  const update = jest.fn().mockResolvedValue({});
-  const close = jest.fn().mockResolvedValue(undefined);
+  const add = vi.fn().mockResolvedValue({});
+  const update = vi.fn().mockResolvedValue({});
+  const close = vi.fn().mockResolvedValue(undefined);
   const nc = {
     jetstreamManager: async () => ({ streams: { info, add, update } }),
-    jetstream: jest.fn(),
+    jetstream: vi.fn(),
     close,
   };
-  (connect as jest.Mock).mockResolvedValue(nc);
+  (connect as Mock).mockResolvedValue(nc);
   return { info, add, update, close };
 }
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 it("creates separate event and persistent dead-letter streams", async () => {

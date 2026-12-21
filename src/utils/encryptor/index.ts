@@ -1,4 +1,4 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
 import { UserRole } from "../../users/utils/user-roles";
 import { TaskType } from "../../tasks/enums/task-types";
 import { ApiTokenUtils } from "../api-token-utils";
@@ -37,13 +37,13 @@ export const encryptor = {
   // JWT token methods
   encryptAccessToken: (payload: any, expiresIn?: string | number): string => {
     return jwt.sign(payload, `${process.env.ACCESS_SECRET}`, {
-      expiresIn: expiresIn ?? "1h",
+      expiresIn: (expiresIn ?? "1h") as SignOptions["expiresIn"],
     });
   },
 
   encryptRefreshToken: (payload: any, expiresIn?: string | number): string => {
     return jwt.sign(payload, `${process.env.REFRESH_SECRET}`, {
-      expiresIn: expiresIn ?? "7d",
+      expiresIn: (expiresIn ?? "7d") as SignOptions["expiresIn"],
     });
   },
 
